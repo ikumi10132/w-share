@@ -270,12 +270,15 @@ export class WShareStack extends cdk.Stack {
     ];
     for (const [p, methods] of routes) api.addRoutes({ path: p, methods, integration });
     // 共有リンクを開いた人 (ログインなし)。トークンは Lambda で確かめる
-    api.addRoutes({ path: '/public/{token}', methods: [GET], integration, authorizer: new apigw.HttpNoneAuthorizer() });
+    const publicRoutes = api.addRoutes({ path: '/public/{token}', methods: [GET], integration, authorizer: new apigw.HttpNoneAuthorizer() });
 
     const stage = api.defaultStage?.node.defaultChild as apigw.CfnStage;
     stage.defaultRouteSettings = { throttlingBurstLimit: 20, throttlingRateLimit: 10 };
     // 共有リンクは誰でも呼べるので、回数を絞る (トークンの総当たりを防ぐ)
-    stage.routeSettings = { 'GET /public/{token}': { throttlingBurstLimit: 5, throttlingRateLimit: 2 } };
+    // (routeSettings は CDK が名前を変換しないので、CloudFormation の書き方 (先頭が大文字) で書く)
+    stage.routeSettings = { 'GET /public/{token}': { ThrottlingBurstLimit: 5, ThrottlingRateLimit: 2 } };
+    // ルートができてから設定する (ないルートの設定はエラーになる)
+    for (const r of publicRoutes) stage.node.addDependency(r);
     // 操作のログ (誰が・どの操作を・結果・応答時間)。apps.wakalabo.net の「ログ」で見る (90 日で消える)
     const accessLogs = new logs.LogGroup(this, 'AccessLogs', {
       logGroupName: '/wakalabo/access/w-share',
