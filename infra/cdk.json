@@ -1,4 +1,7 @@
 {
   "app": "npx tsx bin/app.ts",
-  "context": {}
+  "context": {
+    "domainName": "w-share.wakalabo.net",
+    "certificateArn": "arn:aws:acm:us-east-1:812114845293:certificate/fca7f602-e235-4893-ae88-591bfa940126"
+  }
 }
