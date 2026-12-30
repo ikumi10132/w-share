@@ -23,7 +23,12 @@ export function SpaceSettings(props: Shared & { space: SpaceView | null; onClose
     if (space) api.usage(space.id).then(setUsage).catch(handleError);
   }, [space, handleError]);
 
-  const emailOf = (sub: string) => users.find((u) => u.sub === sub)?.email ?? '(W-share を使えなくなった人)';
+  // 表示名は本人が自由に決められるので、共有の相手を選ぶ場面ではメールアドレスも出す
+  const who = (u: { email: string; name?: string }) => (u.name ? `${u.name} (${u.email})` : u.email);
+  const labelOf = (sub: string) => {
+    const user = users.find((u) => u.sub === sub);
+    return user ? who(user) : '(W-share を使えなくなった人)';
+  };
   const candidates = users.filter((u) => !members[u.sub]);
   const owners = Object.values(members).filter((r) => r === 'owner').length;
 
@@ -75,18 +80,18 @@ export function SpaceSettings(props: Shared & { space: SpaceView | null; onClose
         <legend>共有の相手</legend>
         <ul className="member-list">
           {Object.entries(members)
-            .sort(([a], [b]) => (a === me.sub ? -1 : b === me.sub ? 1 : emailOf(a).localeCompare(emailOf(b))))
+            .sort(([a], [b]) => (a === me.sub ? -1 : b === me.sub ? 1 : labelOf(a).localeCompare(labelOf(b))))
             .map(([sub, role]) => (
               <li key={sub}>
                 <span className="grow ellipsis">
-                  {emailOf(sub)}
+                  {labelOf(sub)}
                   {sub === me.sub && <span className="chip">自分</span>}
                 </span>
                 {isOwner ? (
                   <>
                     <select
                       className="input input-s"
-                      aria-label={`${emailOf(sub)} の役割`}
+                      aria-label={`${labelOf(sub)} の役割`}
                       value={role}
                       onChange={(e) => setMembers({ ...members, [sub]: e.target.value as Role })}
                     >
@@ -98,7 +103,7 @@ export function SpaceSettings(props: Shared & { space: SpaceView | null; onClose
                     </select>
                     <button
                       className="btn-icon"
-                      aria-label={`${emailOf(sub)} を外す`}
+                      aria-label={`${labelOf(sub)} を外す`}
                       onClick={() => {
                         const { [sub]: _, ...rest } = members;
                         setMembers(rest);
@@ -119,7 +124,7 @@ export function SpaceSettings(props: Shared & { space: SpaceView | null; onClose
               <option value="">追加する人を選ぶ…</option>
               {candidates.map((u) => (
                 <option key={u.sub} value={u.sub}>
-                  {u.email}
+                  {who(u)}
                 </option>
               ))}
             </select>

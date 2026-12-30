@@ -221,7 +221,7 @@ export function createHandler(deps: Deps) {
     switch (event.routeKey) {
       case 'GET /me': {
         const me = (await dir.list()).find((u) => u.sub === ctx.sub);
-        return json(200, { sub: ctx.sub, email: me?.email ?? '', isAdmin: ctx.isAdmin } satisfies Me);
+        return json(200, { sub: ctx.sub, email: me?.email ?? '', ...(me?.name ? { name: me.name } : {}), isAdmin: ctx.isAdmin } satisfies Me);
       }
       case 'GET /users':
         return json(200, await dir.list());

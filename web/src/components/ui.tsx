@@ -139,10 +139,10 @@ export function fullDate(iso: string | undefined): string {
   return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** sub からメールアドレスの @ の前を出す (自分は「自分」) */
+/** sub から表示名を出す。未設定ならメールアドレスの @ の前 (自分は「自分」) */
 export function userLabel(sub: string | undefined, users: UserInfo[], me: string): string {
   if (!sub) return '';
   if (sub === me) return '自分';
-  const email = users.find((u) => u.sub === sub)?.email;
-  return email ? email.split('@')[0]! : '(いない人)';
+  const user = users.find((u) => u.sub === sub);
+  return user ? user.name || user.email.split('@')[0]! : '(いない人)';
 }

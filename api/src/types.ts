@@ -96,11 +96,14 @@ export interface PublicFile {
 export interface UserInfo {
   sub: string;
   email: string;
+  /** 表示名 (W-SSO で設定したとき) */
+  name?: string;
 }
 
 export interface Me {
   sub: string;
   email: string;
+  name?: string;
   isAdmin: boolean;
 }
 

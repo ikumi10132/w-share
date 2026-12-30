@@ -22,7 +22,8 @@ export function cognitoDirectory(poolId = process.env.USER_POOL_ID ?? ''): Direc
         if (u.Enabled === false) continue;
         const attr = (n: string) => u.Attributes?.find((a) => a.Name === n)?.Value;
         const sub = attr('sub');
-        if (sub) out.push({ sub, email: attr('email') ?? u.Username ?? sub });
+        const display = attr('name');
+        if (sub) out.push({ sub, email: attr('email') ?? u.Username ?? sub, ...(display ? { name: display } : {}) });
       }
       NextToken = r.NextToken;
     } while (NextToken);

@@ -346,7 +346,7 @@ function Main({ onAuthError }: { onAuthError: () => void }) {
         </div>
         <div className="side-foot">
           <div className="me-line small muted ellipsis" title={me.email}>
-            {me.email}
+            {me.name || me.email}
             {me.isAdmin && <span className="chip">管理者</span>}
           </div>
           <div className="side-nav">
